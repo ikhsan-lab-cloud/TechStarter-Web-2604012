@@ -14,12 +14,6 @@ body {
     line-height: 1.6;
 }
 
-/* Header */
-/* header, footer {
-  width: min(100% - 32px, 1100px); 
-  margin-inline: auto; 
-} */
-
 header {
     background-color: #17365d;
     color: white;
@@ -59,7 +53,6 @@ nav a:hover {
 
 /* Container */
 main {
-    /* width: min(92%, 900px); */
     margin: 0 auto;
     padding: 2rem 0 3rem;
 }
@@ -88,6 +81,24 @@ section {
   flex-wrap: wrap; 
   gap: 16px; 
 } 
+
+.status {
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid currentColor;
+}
+
+.status.neutral { 
+    opacity: 0.8;
+}
+.status.success { 
+    font-weight: 700; 
+    color: #0b6b3a;
+}
+.status.error { 
+    font-weight: 700; 
+    color: red;
+}
 
 img {
     max-width: 100%;
