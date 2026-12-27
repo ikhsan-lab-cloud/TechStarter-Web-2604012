@@ -164,3 +164,23 @@ border-left-color: #c07a00;
     text-align: center; 
   } 
 } 
+
+.mentor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.mentor-card {
+    border: 1px solid #d9e2ec;
+    border-radius: 12px; padding: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.status-error {
+    color: #b42318;
+}
+
+.status-success {
+    color: #067647;
+}
