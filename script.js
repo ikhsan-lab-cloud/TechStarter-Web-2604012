@@ -137,7 +137,7 @@ registrationForm.addEventListener("submit", function (event) {
 
 renderRegistrations();
 
-const MENTOR_API_URL = "https://jsonplaceholder.typicode.com/users?_limit=0";
+const MENTOR_API_URL = "https://jsonplaceholder.typicode.com/users?_limit=5";
 
 const mentorStatus = document.querySelector("#mentorStatus");
 const mentorList = document.querySelector("#mentorList");
