@@ -1,49 +1,20 @@
-console.log("JavaScript Pertemuan 6 aktif");
-
-const eventName = "TechStarter Day";
 const maxSeats = 40;
-let registered = 27;
+const STORAGE_KEY = "techstarter.registrations.v1";
 
-console.log(eventName);
-console.log(maxSeats);
-console.log(registered);
+const registrationForm = document.querySelector("#registrationForm");
+const participantNameInput = document.querySelector("#participantName");
+const seatRequestInput = document.querySelector("#seatRequest");
+const seatMessage = document.querySelector("#seatMessage");
+const registrationList = document.querySelector("#registrationList");
+const registrationSummary = document.querySelector("#registrationSummary");
 
-function checkSeats(requested) {
-  const remaining = maxSeats - registered;
-
-  if (!Number.isInteger(requested) || requested <= 0) {
-    return "Masukkan jumlah kursi berupa bilangan bulat lebih dari 0.";
-  }
-
-  if (requested <= remaining) {
-    return `Tersedia. Sisa saat ini ${remaining} kursi.`;
-  }
-
-  return `Tidak cukup. Hanya tersisa ${remaining} kursi.`;
-}
-
-function registerSeats(requested) {
-  const remaining = maxSeats - registered;
-
-  if (!Number.isInteger(requested) || requested <= 0) {
-    return "Input tidak valid.";
-  }
-
-  if (requested > remaining) {
-    return `Gagal. Hanya tersisa ${remaining} kursi.`;
-  }
-
-  registered = registered + requested;
-  return `Berhasil. Total terdaftar sekarang ${registered}.`;
-}
-
-const seatForm = document.querySelector('#seatForm');
-const seatRequestInput =  document.querySelector('#seatRequest');
-const seatMessage = document.querySelector('#seatMessage');
-
-console.log(seatForm);
-console.log(seatRequestInput);
-console.log(seatMessage);
+// let registrations = [
+//   { id: 101, name: "Alya", seats: 2 },
+//   { id: 102, name: "Bima", seats: 1 }
+// ];
+let registrations = loadRegistrations();
+let editingId = null;
+console.table(registrations);
 
 function setStatus(message, type) {
   seatMessage.textContent = message;
@@ -51,29 +22,118 @@ function setStatus(message, type) {
   seatMessage.classList.add(type);
 }
 
-seatForm.addEventListener("submit", function (event) {
+function getUsedSeats() {
+  return registrations.reduce((total, item) => total + item.seats, 0);
+}
+
+function saveRegistrations() {
+  const json = JSON.stringify(registrations);
+  localStorage.setItem(STORAGE_KEY, json);
+}
+
+function loadRegistrations() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === null) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error("Data localStorage tidak valid:", error);
+    return [];
+  }
+}
+
+function deleteRegistration(id) {
+  if (editingId === id) {
+    editingId = null;
+    registrationForm.reset();
+  }
+
+  registrations = registrations.filter((item) => item.id !== id);
+  saveRegistrations();
+  renderRegistrations();
+  setStatus("Registrasi dihapus.", "success");
+}
+
+function startEdit(item) {
+  editingId = item.id;
+  participantNameInput.value = item.name;
+  seatRequestInput.value = item.seats;
+  participantNameInput.focus();
+  setStatus("Mode edit aktif. Ubah data lalu tekan Simpan.", "neutral");
+}
+
+function renderRegistrations() {
+  registrationList.replaceChildren();
+
+  for (const item of registrations) {
+    const li = document.createElement("li");
+    li.textContent = `${item.name} : ${item.seats} kursi`;
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", function () {
+      startEdit(item);
+    });
+    li.append(" ", editButton);
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Hapus";
+    deleteButton.addEventListener("click", function () {
+      deleteRegistration(item.id);
+    });
+    li.append(" ", deleteButton);
+    registrationList.append(li);
+  }
+
+  const used = getUsedSeats();
+  registrationSummary.textContent =
+  `${registrations.length} registrasi • ${used}/${maxSeats} kursi terpakai • sisa ${maxSeats - used}`;
+}
+
+registrationForm.addEventListener("submit", function (event) {
   event.preventDefault();
 
-  const rawValue = seatRequestInput.value;
-  const requested = Number(rawValue);
-  const remaining = maxSeats - registered;
+  const name = participantNameInput.value.trim();
+  const seats = Number(seatRequestInput.value);
 
-  console.log("Form diterima tanpa reload");
-  console.log(rawValue, typeof rawValue);
-  console.log(requested, typeof requested);
-
-  if (!Number.isInteger(requested) || requested <= 0) {
-    setStatus("Masukkan jumlah kursi bulat lebih dari 0.", "error");
+  if (name.length < 2) {
+    setStatus("Nama minimal 2 karakter.", "error");
     return;
   }
 
-  if (requested <= remaining) {
-    setStatus(`Tersedia. Masih ada ${remaining} kursi`, "success");
-  } else {
-    setStatus(`Tidak cukup. Sisa kursi hanya ${remaining}.`, "error");
+  if (!Number.isInteger(seats) || seats <= 0) {
+    setStatus("Jumlah kursi harus bilangan bulat positif.", "error");
+    return;
   }
+
+  const usedWithoutCurrent = registrations
+    .filter((item) => item.id !== editingId)
+    .reduce((total, item) => total + item.seats, 0);
+
+  if (usedWithoutCurrent + seats > maxSeats) {
+    setStatus("Kursi tidak mencukupi.", "error");
+    return;
+  }
+
+  if (editingId === null) {
+    registrations.push({ id: Date.now(), name, seats });
+    setStatus("Registrasi ditambahkan.", "success");
+  } else {
+    const index = registrations.findIndex((item) => item.id === editingId);
+    if (index !== -1) {
+      registrations[index] = { ...registrations[index], name, seats };
+    }
+    editingId = null;
+    setStatus("Registrasi diperbarui.", "success");
+  }
+
+  saveRegistrations();
+  renderRegistrations();
+  registrationForm.reset();
 });
 
-seatRequestInput.addEventListener("input", function () {
-  setStatus("Nilai berubah. Tekan Cek Kursi untuk memeriksa.", "neutral");
-});
+renderRegistrations();
+
